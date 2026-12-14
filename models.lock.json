@@ -1,0 +1,50 @@
+{
+  "detect/comic-text-detector.onnx": {
+    "url": "https://huggingface.co/kuanhusn/mangayaku-onnx-int8/resolve/ab0139dc5dbbb50a41ab89bd40b4697296f8519e/comic-text-detector.onnx",
+    "license": "GPL-3.0",
+    "bytes": 94669756,
+    "sha256": "1a86ace74961413cbd650002e7bb4dcec4980ffa21b2f19b86933372071d718f"
+  },
+  "mt/config.json": {
+    "url": "https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/302d78f00e6fdb50a1064059df7c392b735e9d05/config.json",
+    "license": "CC-BY-NC-4.0",
+    "bytes": 159,
+    "sha256": "0c2f6fa2057c7264d052fb4a62ba3476eeae70487acddfa8e779a53a00cbf44c"
+  },
+  "mt/model.bin": {
+    "url": "https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/302d78f00e6fdb50a1064059df7c392b735e9d05/model.bin",
+    "license": "CC-BY-NC-4.0",
+    "bytes": 622595991,
+    "sha256": "ed1beaf75134de7505315a5223162f56acff397eff6b50638a500d3936fe707b"
+  },
+  "mt/sentencepiece.bpe.model": {
+    "url": "https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/302d78f00e6fdb50a1064059df7c392b735e9d05/sentencepiece.bpe.model",
+    "license": "CC-BY-NC-4.0",
+    "bytes": 4852054,
+    "sha256": "14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a"
+  },
+  "mt/shared_vocabulary.txt": {
+    "url": "https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/302d78f00e6fdb50a1064059df7c392b735e9d05/shared_vocabulary.txt",
+    "license": "CC-BY-NC-4.0",
+    "bytes": 2568098,
+    "sha256": "a132a83330f45514c2476eb81d1d69b3c41762264d16ce0a7ea982e5d6c728e5"
+  },
+  "ocr/decoder_model_quantized.onnx": {
+    "url": "https://huggingface.co/kimchireader/manga-ocr-onnx-q8/resolve/8e15f1319f1ed70b9560a39f42340dd19ee49f92/onnx/decoder_model_quantized.onnx",
+    "license": "Apache-2.0",
+    "bytes": 29643116,
+    "sha256": "31fabafa8ced08010d8c4851880afe1d8c062284606ea8ef3eb779637f022dd9"
+  },
+  "ocr/encoder_model_quantized.onnx": {
+    "url": "https://huggingface.co/kimchireader/manga-ocr-onnx-q8/resolve/8e15f1319f1ed70b9560a39f42340dd19ee49f92/onnx/encoder_model_quantized.onnx",
+    "license": "Apache-2.0",
+    "bytes": 87007436,
+    "sha256": "b526dccf064fcb0bcfdb425a64c0a3b1a4f45c4b9961eb1dc0f14e143b8c4b2d"
+  },
+  "ocr/vocab.txt": {
+    "url": "https://huggingface.co/kimchireader/manga-ocr-onnx-q8/resolve/8e15f1319f1ed70b9560a39f42340dd19ee49f92/vocab.txt",
+    "license": "Apache-2.0",
+    "bytes": 24072,
+    "sha256": "344fbb6b8bf18c57839e924e2c9365434697e0227fac00b88bb4899b78aa594d"
+  }
+}

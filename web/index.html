@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[OSS] 말풍 스튜디오 1.0 · 만화 번역과 식자</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css">
+<script defer src="demo.js"></script><script defer src="zip.js"></script><script defer src="fit.js"></script><script defer src="desk.js"></script><script defer src="app.js"></script>
+<script defer src="studio.js"></script>
+<link rel="stylesheet" href="desk.css">
+<script defer src="design.js"></script><script defer src="layers.js"></script><script defer src="tools.js"></script><script defer src="retouch.js"></script>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" width="35"><rect fill="#0b827a" width="36" height="36" rx="11"/><path fill="white" d="M8 10Q8 8 11 8H25Q28 8 28 11V22Q28 24 25 24H17L11 29V24Q8 24 8 21Z"/><path stroke="#0b827a" stroke-linecap="round" stroke-width="2.4" d="M13 14H23M13 18.5H19"/></svg><span>말풍 <b>Studio 1.0</b></span></div>
+<button id="new" title="새 프로젝트" data-i="file">새 작업</button><button id="open" data-i="folder">열기</button>
+<input type="file" id="files" hidden multiple accept=".png,.jpg,.jpeg,.webp,.malpung">
+<input id="title" maxlength="100" aria-label="프로젝트 이름" placeholder="제목 없음">
+<span class="device" id="device"><i></i> 로컬 연결</span>
+<button id="aiSettings" class="outline"><span class="settingIcon">⚙</span> AI 설정</button>
+<button id="help" title="사용 안내" aria-label="사용 안내" data-i="help"></button>
+<button id="save" class="outline" data-i="save" title="다시 편집할 수 있는 파일로 저장 (Ctrl+S)">작업 저장</button>
+<button id="export" class="primary" data-i="download">내보내기</button>
+</header>
+<main>
+<aside class="pages">
+<div class="section"><h2>페이지 <em id="npage">0</em></h2><button id="add" class="square" title="이미지 추가" data-i="plus"></button></div>
+<div class="pageOps"><button id="pickPages">여러 장 선택</button><button id="jumpPage" title="번호로 이동">↗</button></div>
+<div class="pageOps" id="pageOps" hidden><button id="pickAll">전체</button><button id="runPicked">선택 번역</button></div>
+<div id="pageList"></div>
+<div class="row pageFoot"><button id="up" title="위로" data-i="up"></button><button id="down" title="아래로" data-i="down"></button><button id="delpage" title="현재 페이지 삭제" data-i="trash"></button></div>
+</aside>
+<section class="workspace">
+<div class="tools">
+<div class="group"><button id="undo" data-i="undo" title="실행 취소 · Ctrl+Z"></button><button id="redo" data-i="redo" title="다시 실행 · Ctrl+Shift+Z"></button></div>
+<div class="group" id="modes"><button data-mode="select" data-i="arrow" title="선택 및 이동 · V">선택</button><button data-mode="region" data-i="scan" title="원문 위에 사각형 그리기 · R">영역 번역</button><button data-mode="text" data-i="text" title="텍스트 상자 · B">글자</button><button data-mode="paint" data-i="brush" title="선택 색으로 칠하기 · P">칠하기</button><button data-mode="restore" data-i="restore" title="배경을 원본으로 복원 · E">복원</button><button data-mode="erase" data-i="erase" title="사각형 안을 주변 배경으로 채우기 · X">지우기</button></div>
+<div class="group"><button id="original" data-i="compare" title="원본 비교 · O">원본</button><button id="hideText" data-i="eye" title="글자 숨기기 · T"></button></div>
+</div>
+<div class="ribbon" id="quickTools">
+<button id="openStyles">서식·프리셋</button><button id="maskOpen">영역 도구</button><button id="balloon">말풍선 찾기</button><button id="addImage">그림 추가</button><button id="fullView">크게 보기</button><button id="theme" title="밝은 테마와 어두운 테마 전환">◐</button>
+<input id="imageFile" type="file" accept="image/png,image/webp,image/jpeg" hidden></div>
+<div id="maskBar" hidden><select id="shape"><option value="bubble">말풍선 클릭</option><option value="brush">브러시</option><option value="poly">다각형</option><option value="box">사각형</option></select>
+<select id="maskAction"><option value="fill">단색 칠하기</option><option value="repair">주변으로 복원</option><option value="restore">원본 되살리기</option></select>
+<input type="color" id="ink" value="#ffffff" title="채울 색"><input type="range" min="2" max="180" id="diameter" value="28" title="브러시 굵기">
+<button id="closePoly">다각형 닫기</button><button id="doneMask">종료</button></div>
+<div id="stage">
+<div id="paper"><canvas id="art"></canvas><canvas id="overlay"></canvas></div>
+<div id="empty" hidden><div class="bigIcon" data-i="image"></div><h1>번역할 이미지를 열어 주세요</h1><p>여러 장을 끌어 놓거나 클립보드에서 붙여넣으세요.</p><button class="primary" id="choose">이미지 열기</button> <button id="demo" class="outline">예제 둘러보기</button></div>
+<div id="brushes" hidden><input id="brushColor" type="color" value="#ffffff" title="칠할 색"><button id="pick" title="화면에서 색 추출" data-i="pick"></button><input type="range" id="brushSize" min="2" max="180" value="36"><span id="brushPx">36 px</span></div>
+<div id="viewFlag" hidden>원본</div>
+<div id="toast" role="status" hidden></div>
+</div>
+<footer><span id="info"></span><div class="group"><button id="minus" data-i="minus" title="축소"></button><output id="scale">100%</output><button id="plus" data-i="plus" title="확대"></button><button id="fit" data-i="fit" title="화면에 맞추기 · 0"></button></div><span id="pos"></span></footer>
+</section>
+<aside class="edit">
+<section class="translate">
+<div class="row spread"><button id="languages" title="PC 번역 언어 설정">일본어 → 한국어</button><button class="pill" id="modelTag">LOCAL</button></div>
+<div class="row quick"><select id="quickGenre" title="작품 장르" aria-label="작품 장르"></select><button class="small" id="projectStyle">작품별 지침 ›</button></div>
+<div class="row"><button id="auto" class="primary" data-i="spark">이 페이지 번역</button><button id="all" class="outline" title="전체 페이지 순차 번역">전체 번역</button></div>
+<div class="row splitBar"><button id="steps">단계별 작업</button><button id="openFit" title="번역문을 그대로 두고 크기와 위치 보정">자동 식자</button><button id="proof">AI 검수</button><button id="usageLink">사용량</button></div>
+</section>
+<div class="section"><h2>레이어 <em id="nlayer">0</em></h2><div class="row"><button id="nextIssue" class="small" hidden title="다음 검토 대상으로 이동"></button><button id="review" class="small" title="전체 페이지의 대사 모아 보기">대사 검수</button><button data-i="up" id="forward" title="위로 올리기"></button><button data-i="down" id="backward" title="아래로 내리기"></button><button data-i="trash" id="del" title="레이어 삭제 · Delete"></button></div></div>
+<div id="pickRow"><button id="pickLayers">여러 레이어 선택</button><button id="selectEvery">전체</button><button id="batch">선택 작업</button></div>
+<div id="layers"></div>
+<div id="imageEdit" hidden><b id="imageName"></b><label>회전 <input type="number" id="picTurn" min="-180" max="180"></label><label>투명도 조절 <input type="range" id="picAlpha" min="0" max="100"></label>
+<div class="row"><button id="distort">원근 변형</button><button id="splitPic">일부 분리</button><button id="cutPic">일부 지우기</button><button id="savePic">투명 PNG</button></div></div>
+<div id="editor" hidden>
+<div id="inkRow" class="row"><button id="polish" class="outline">대패질 · PC / API</button><button id="edgeNow" title="선택 글자에 대비 외곽선 적용">자동 외곽선</button></div>
+<div id="logoRow" class="row" hidden><label for="logoChoice">로고 처리</label><select id="logoChoice"><option value="band">제목 띠로 덮기</option><option value="caption">원본 아래에 한글</option><option value="replace">지우고 덮어쓰기</option><option value="keep">원본만 표시</option></select></div>
+<button type="button" id="recoverLogo" class="outline" hidden title="선택한 로고만 원본과 다시 대조합니다. 유료 요청 없음">제목·부제 다시 찾기 · PC</button>
+<div id="fitStrip" class="row" hidden><span id="fitPx"></span><button id="markRead" hidden title="원문 검토 완료" aria-label="원문 검토 완료">✓</button><button id="typeDown" title="1px 작게 · Ctrl+휠 아래" data-i="minus"></button><button id="typeUp" title="1px 크게 · Ctrl+휠 위" data-i="plus"></button><button id="fitOne" title="선택한 번역의 원래 영역에 맞추기">다시 맞춤</button></div>
+<div class="row spread"><label for="source">일본어 원문</label><button id="readCrop" class="small" title="선택한 원본 영역만 다시 읽기">다시 인식</button><button id="retry" class="small" data-i="redo">다시 번역</button></div>
+<textarea id="source" rows="2" maxlength="600" placeholder="일본어를 입력하면 다시 번역할 수 있습니다"></textarea>
+<div class="row spread"><label for="translated">한국어 식자</label><span class="sub">Enter로 줄바꿈</span></div>
+<textarea id="translated" rows="3" maxlength="1200" placeholder="화면에 넣을 글자"></textarea>
+<div class="row spread"><label for="cover">원문 처리</label><select id="cover"><option value="patch">자동 지우기</option><option value="color">단색 채우기</option><option value="off">원본 유지</option></select><input type="color" id="bg" title="채우기 색"></div>
+<div class="row spread top"><h2>글자 스타일</h2><button class="small" id="applyStyle">페이지에 일괄 적용</button></div>
+<div class="row"><select id="font" aria-label="글꼴"><option value="Malgun Gothic">맑은 고딕</option><option value="Gulim">굴림</option><option value="Batang">바탕</option><option value="Noto Sans KR">Noto Sans KR</option><option value="NanumGothic">나눔고딕</option><option value="Nanum Pen Script">나눔손글씨 펜</option></select><button id="fontUpload" data-i="plus" title="내 글꼴 추가"></button><input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden></div>
+<div class="row spaced"><label>크기 <input type="number" id="size" min="0" max="500" title="0은 자동 맞춤"></label><button id="autoSize" class="outline">자동</button><button id="bold" title="굵게">B</button><input type="color" id="color" title="글자 색"></div>
+<div class="row spaced"><label>외곽선 <input type="number" id="stroke" min="0" max="50" step="0.5"></label><input type="color" id="edge" title="외곽선 색"><label>회전 <input type="number" id="angle" min="-180" max="180"></label></div>
+<div class="row spaced"><label>행간 <input id="leading" type="number" step="0.1" min="0.8" max="3"></label><select id="align"><option value="center">가운데 정렬</option><option value="left">왼쪽 정렬</option><option value="right">오른쪽 정렬</option></select></div>
+</div>
+<div id="tips"><div data-i="scan" class="tipIcon"></div><h3>대사를 한글로 바꿔 보세요</h3><p>페이지 번역을 누르면 글자를 찾아 지우고, 수정할 수 있는 한글 레이어를 만듭니다.</p><p>놓친 글자는 <b>영역 번역</b>으로 직접 드래그하세요.</p></div>
+</aside>
+</main>
+<dialog id="warpDialog"><div class="row spread"><h1>원근 변형</h1><button id="cancelWarp">닫기</button></div><p>네 모서리를 끌어 새 위치를 정하세요. 적용하면 그림 자체가 바뀝니다. Ctrl+Z로 복구할 수 있습니다.</p><canvas id="warpArea" width="620" height="420"></canvas><div class="row"><button id="resetWarp">초기화</button><button id="applyWarp" class="primary">그림에 적용</button></div></dialog>
+<dialog id="reader"><canvas id="large"></canvas><div><button id="prevRead">←</button><span id="readPos"></span><button id="nextRead">→</button><button id="readOrig">원본 O</button><button id="readHide">글자 T</button><button id="exitRead">닫기 Esc</button></div></dialog>
+<dialog id="langBox"><form method="dialog"><h1>PC 번역 언어</h1><label>원문<select id="fromLang"></select></label><label>번역<select id="toLang"></select></label><p>이미지 자동 인식은 일본어 전용입니다. 다른 원문은 레이어 원문 칸에 입력하고 다시 번역하세요. 외부 AI 및 장르·용어집은 일본어 → 한국어에서 지원합니다.</p><button class="primary wide" value="ok">적용</button></form></dialog>
+<dialog id="bulkBox"><form method="dialog"><div class="row spread"><h1 id="bulkTitle"></h1><button>닫기</button></div>
+<div class="tileGrid"><button id="bulkStyle">서식 바꾸기</button><button id="duplicate">복제</button><button id="toggleLayer">레이어 표시 전환</button><button id="toggleWords">글자만 표시 전환</button><button id="targetT"></button><button id="targetR"></button><button id="readSelection">원문 다시 인식</button><button id="translateSelection">대사 번역</button><button id="applyMask">지우기 적용</button><button id="asLogo">선택 영역을 로고로</button><button id="colorMatch">경계 색 보정</button><button id="mergeMasks">배경 영역 합치기</button><button id="rasterize">글자를 그림으로</button><button id="asPNG">투명 PNG 저장</button><button id="removePicked">선택 삭제</button></div></form></dialog>
+<dialog id="designBox"><div class="row spread"><h1 id="styleTitle">글자 서식</h1><button id="closeStyle">닫기</button></div>
+<canvas id="specimen" width="840" height="202"></canvas>
+<div class="row"><select id="preset"><option value="">저장한 프리셋</option></select><button id="newPreset">추가</button><button id="overwrite">덮어쓰기</button><button id="erasePreset">삭제</button></div>
+<div id="styleFields"></div><div class="row" id="roleRow"><label>글자 종류</label><select id="userRole"><option value="">유지</option><option>대사</option><option>설명</option><option>주석</option><option>표제</option><option>효과음</option></select><button id="assignRole">지정 서식 불러오기</button></div><div class="row" id="palette"></div>
+<details><summary>종류별 자동 서식 지정</summary><div id="mapping"></div></details>
+<p id="emNote"></p><div class="row"><button id="partial" class="outline">선택 글자 강조</button><button id="noPartial">강조 해제</button><button id="commitStyle" class="primary">서식 적용</button></div></dialog>
+<dialog id="fixBox">
+<div class="row spread"><h1>대패질 · 배경 복원</h1><button id="exitFix">닫기</button></div>
+<p>왼쪽 원본에서 보라색 부분만 바뀝니다. 마우스로 복원 범위를 다듬으세요.</p>
+<div class="fixPair"><figure><figcaption>원본과 수정 범위</figcaption><canvas id="maskView"></canvas></figure><figure><figcaption id="fixName">현재 지우기 결과</figcaption><canvas id="fixView"></canvas></figure></div>
+<div class="row fixTools"><button id="includeInk">범위 추가</button><button id="excludeInk">범위 빼기</button><input id="inkRadius" type="range" min="2" max="120" value="20"><button id="allInk">상자 전체</button><button id="undoInk">한 단계 취소</button><button id="resetInk">초기화</button></div>
+<div class="row fixTools"><select id="repairMethod"><option value="local">내 PC · 주변으로 채우기</option><option value="cloud">OpenAI · GPT Image 2.6 Flare</option></select><button class="outline" id="testFix">복원 미리보기</button><button class="primary" id="commitFix">결과 적용</button></div>
+<p id="fixHint"></p><p id="fixStatus" role="status"></p></dialog>
+<dialog id="fitDialog"><form method="dialog">
+<div class="row spread"><h1>자동 식자</h1><button data-i="close" title="닫기"></button></div>
+<p>다음 페이지 번역에도 이 설정을 사용합니다. 설정은 현재 창에서 유지됩니다.</p>
+<label>글자 크기 기준<select id="typeScale"><option value="80">작게 · 80%</option><option value="90">약간 작게 · 90%</option><option value="100" selected>기본 · 100%</option><option value="110">약간 크게 · 110%</option><option value="125">크게 · 125%</option></select></label>
+<label>로고 추정 영역<select id="logoMode"><option value="band">제목 띠로 덮기</option><option value="caption" selected>원본 아래에 한글</option><option value="replace">지우고 덮어쓰기</option><option value="keep">원본 유지 · 인식 제외</option></select></label>
+<label>글자 외곽선<select id="strokeMode"><option value="auto">자동 · 배경과 대비</option><option value="strong">굵게 · 배경과 대비</option><option value="off">사용 안 함</option></select></label>
+<label class="artChoice"><input id="protectArt" type="checkbox" checked>복잡한 그림과 작은 표제 원본 보호</label>
+<p>보호한 곳은 영역 번역(R)으로 직접 지정할 수 있습니다.</p>
+<button class="outline wide">설정만 적용</button>
+<hr>
+<label>재배치 범위<select id="fitScope"><option value="page">현재 페이지</option><option value="all">전체 페이지</option></select></label>
+<p>번역문을 유지하고 보이는 번역 레이어의 위치·크기·색상과 정렬을 다시 맞춥니다. 중복으로 판단한 자동 레이어는 숨깁니다. 문단을 새로 나누려면 페이지를 다시 번역하세요.</p>
+<button type="button" id="applyFit" class="primary wide">번역 없이 다시 맞춤</button>
+</form></dialog>
+<dialog id="output"><form method="dialog"><div class="row spread"><h1>이미지 내보내기</h1><button data-i="close" title="닫기"></button></div>
+<label>저장 범위<select id="scope"><option value="all">전체 페이지</option><option value="one">현재 페이지</option><option value="picked">선택 페이지</option></select></label>
+<label>이미지 형식<select id="format"><option value="png">PNG · 무손실</option><option value="jpeg">JPG · 고화질</option><option value="webp">WebP</option><option value="psd">PSD · 픽셀 레이어</option></select></label>
+<p>원본 해상도를 유지하고 여러 장은 한 개의 ZIP으로 묶습니다. 원본 파일은 변경하지 않습니다.</p>
+<button type="button" class="primary wide" id="download" data-i="download">저장하기</button></form></dialog>
+<dialog id="progress"><h1 id="what">번역 중</h1><progress max="100" value="0"></progress><div class="row spread"><span id="status"></span><button id="cancel" class="outline">중단</button></div></dialog>
+<dialog id="guide"><form method="dialog"><div class="row spread"><h1>말풍 사용법</h1><button data-i="close" title="닫기"></button></div><div id="guideText"></div><button class="primary wide">확인</button></form></dialog>
+<dialog id="reviewBox">
+<div class="row spread"><h1>전체 대사 검수</h1><button data-i="close" id="exitReview" title="닫기"></button></div>
+<p>번호는 페이지와 레이어 순서입니다. 여기서는 대사를 직접 고치거나 복사할 수 있으며 외부에 자동 전송되지 않습니다.</p>
+<div class="row"><button id="copyLines" class="outline">번호와 원문 복사</button><button id="pasteLines" class="outline">번역문 붙여넣기</button><span class="sub" id="reviewMsg"></span></div>
+<div id="pasteArea" hidden><textarea id="pasteInput" rows="5" placeholder="한 줄에 한 대사씩 번호를 유지해 주세요. 예) [1-1] 안녕하세요."></textarea><button class="outline" id="parse">번호대로 채우기</button></div>
+<div id="reviewBody"></div>
+<div class="row spread"><span id="reviewCount"></span><button class="primary" id="applyReview">수정 적용</button></div>
+</dialog>
+<dialog id="settings">
+ <div class="row spread"><h1>AI 설정</h1><button data-i="close" data-dismiss="settings" aria-label="설정 닫기"></button></div>
+ <nav class="tabs"><button data-tab="work">작품별 지침</button><button data-tab="models">모델 · 추론</button><button data-tab="account">API 키 · 사용량</button></nav>
+ <div class="tabview" id="workTab">
+  <div class="pair"><label>번역 방향<select id="genre"></select></label><label>기본 말투<select id="tone"><option value="auto">원문에 맞춤</option><option value="formal">존댓말</option><option value="casual">반말</option><option value="period">사극체</option></select></label></div>
+  <div class="notice" id="genreHint"></div>
+  <label>작품 설정과 연출 지침</label><textarea id="notes" rows="3" maxlength="2000" placeholder="예) 우주 개척 시대. 무전은 짧게, 기체 번호는 그대로 유지해."></textarea>
+  <label>캐릭터 · 호칭 · 관계</label><textarea id="cast" rows="2" maxlength="2000" placeholder="예) 리아는 함장을 ‘함장님’이라고 부르고 동료에게는 반말을 쓴다."></textarea>
+  <label>용어집 <small>한 줄에 하나씩 일본어=한국어</small></label><textarea id="glossary" rows="3" maxlength="4000" placeholder="艦長=함장님&#10;リナ=리나"></textarea>
+  <p>작품 설정은 작업 파일에 포함됩니다. 로컬 번역은 장르 사전과 용어집에서 대사 전체가 일치할 때만 치환합니다. 원문에 맞춤은 두 방식 모두 일본어 어미를 확인하고 일부 높임말 오류를 보정합니다. 문맥·인물 지침과 사극체는 OpenAI 번역·검수용입니다.</p>
+ </div>
+ <div class="tabview" id="modelsTab" hidden>
+  <div id="roleRows"></div>
+  <div class="notice">말풍선 감지, 기본 일본어 인식, 원문 지우기, 한글 배치는 이 PC에서 처리합니다. 외부 이미지 요청은 다시 인식 또는 대패질에서 전송 범위와 예상 비용을 확인한 뒤 승인할 때만 작동합니다.</div>
+  <label class="inline"><input type="checkbox" id="context"> 번역과 검수에 직전 원문을 최대 5개 포함</label>
+  <h3>모델별 추론 강도</h3><div id="efforts"></div>
+  <p>동일한 모델을 여러 작업에 선택하면 강도를 공유합니다. 단가는 표준 입력 / 출력 100만 토큰당 미국 달러 기준입니다.</p>
+ </div>
+ <div class="tabview" id="accountTab" hidden>
+  <div class="row spread"><h3>OpenAI API 키</h3><span id="keyState"></span></div>
+  <input type="password" id="apiKey" autocomplete="off" placeholder="sk-…  새 키를 입력하세요" maxlength="512" spellcheck="false">
+  <label class="inline"><input type="checkbox" id="rememberKey" checked> Windows 계정으로 암호화해 이 PC에 저장</label>
+  <div class="row"><button class="outline" id="registerKey">키 등록</button><button id="forgetKey">키 삭제</button></div>
+  <p>키는 작업 파일에 포함되지 않습니다. 키 등록은 형식과 저장만 확인합니다. 실제 API 호출 전 전송 내용과 비용을 검토합니다.</p>
+  <h3>이 PC의 이번 달 OpenAI 사용량</h3><div id="usageData"></div>
+  <label>월간 예산 (USD)<input id="budget" type="number" min="0" max="10000" step="0.01"></label>
+  <p>0이면 외부 요청을 차단합니다. 이 앱에서만 적용되는 예상 비용 기준입니다. 실제 청구액은 OpenAI에서 확인하세요.</p>
+ </div>
+ <div id="settingsMsg" role="status"></div>
+ <div class="row spread settingsFoot"><small>키 등록과 삭제는 즉시 반영됩니다.</small><button id="settingsApply" class="primary">설정 적용</button></div>
+</dialog>
+<dialog id="stepBox">
+ <div class="row spread"><h1 id="stepHeading">단계별 작업</h1><button data-dismiss="stepBox" data-i="close"></button></div>
+ <label>작업 범위<select id="scopeAI"><option value="page">현재 페이지</option><option value="all">전체 페이지</option><option value="one">선택한 레이어</option><option value="picked">선택한 페이지</option></select></label>
+ <div id="localSteps">
+  <button class="stepBtn" id="detectOnly"><b>1　원문만 인식</b><small>PC에서 원문을 읽고 원본 위에 영역을 만듭니다.</small></button>
+  <button class="stepBtn" id="cleanOnly"><b>2　원문 지우기</b><small>이미 인식한 영역의 배경 복원만 적용합니다.</small></button>
+  <button class="stepBtn" id="textOnly"><b>3　대사만 번역</b><small>수정한 원문을 사용하고 글자 위치와 서식을 유지합니다.</small></button>
+  <label class="inline"><input type="checkbox" id="blankOnly"> 번역문이 비어 있는 대사만 번역</label>
+ </div>
+ <div id="proofSteps" hidden><p id="proofInfo"></p><button class="primary wide" id="proofRun">검수 제안 받기</button></div>
+</dialog>
+<dialog id="approval">
+ <h1>OpenAI 요청 확인</h1><p id="sendWhat"></p><img id="cropPreview" hidden alt="전송할 선택 영역">
+ <div id="quoteFacts" class="notice"></div>
+ <details><summary>요청 내용 확인</summary><pre id="previewText"></pre></details>
+ <p id="sendWarning"></p>
+ <div class="row spread"><button class="outline" id="reject">취소</button><button id="sendNow" class="primary">확인 후 전송</button></div>
+</dialog>
+<dialog id="suggestions"><div class="row spread"><h1>AI 검수 제안</h1><button data-dismiss="suggestions" data-i="close"></button></div>
+ <p>왼쪽이 기존 번역, 오른쪽이 수정 제안입니다. 체크한 대사에만 반영합니다.</p>
+ <label class="inline"><input type="checkbox" id="checkProof">전체 선택</label>
+ <div id="diffRows"></div><button class="primary wide" id="applyProof">선택한 제안 적용</button>
+</dialog>
+</body></html>
